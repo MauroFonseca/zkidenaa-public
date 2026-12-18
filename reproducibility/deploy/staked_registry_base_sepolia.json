@@ -1,0 +1,19 @@
+{
+  "chain": "base_sepolia",
+  "registry": "0x48f388dda418b3352b5a1344be4b767ccb0e55a3",
+  "deploy_tx": "0x7f8bf6e393b3cae6e04eb2977310ae4afce637ff722a189620e404782c520aa1",
+  "deploy_gas": "3644808",
+  "deploy_block": "73411845",
+  "stake_tx": "0x3a9516ff297c8779ab5a794f61b1dbf3f2bd03bd8a5a177f2861f8c0ddcda980",
+  "stake_gas": "61207",
+  "stake_block": "73411852",
+  "stake_wei": "1000000000000000",
+  "unstake_delay_sec": 86400,
+  "entrypoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "oracle": "0xE9f5b59817b26E372a5BecE21a7651b8b48ea760",
+  "jwt_verifier": "0x8f468e988d462d6e870c3d0502af0eab5fcd1197",
+  "compatibility_verifier": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
+  "registration_tx": "0x1950a46ca9112ed555586bd4ec6c4ac5d579ace44ed7ad11c307a9c90d36f50b",
+  "registration_gas": "1380107",
+  "registration_block": "73413444"
+}

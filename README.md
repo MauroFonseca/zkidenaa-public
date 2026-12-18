@@ -49,9 +49,10 @@ Recorded test vectors and campaign results are in `reproducibility/test_vectors/
 
 - `e2e_*.json`: registration and session overwrite with a real Google id_token;
 - `load_2026-12-17_n20.json`: 20 sequential EntryPoint UserOperations;
+- `load_concurrent_*.json`: concurrent two-account EntryPoint operations on the staked Base Sepolia registry;
 - `prover_multitoken_*.json`: 30-token prover latency campaign.
 
-The scripts that produce them are `scripts/e2e_update_account.mjs`, `scripts/load_userops.mjs` and `scripts/multitoken_campaign.mjs`.
+The scripts that produce them are `scripts/e2e_update_account.mjs`, `scripts/load_userops.mjs`, `scripts/load_concurrent.mjs`, `scripts/deploy_staked_registry.mjs` and `scripts/multitoken_campaign.mjs`.
 
 ## L2 testnet deployment
 

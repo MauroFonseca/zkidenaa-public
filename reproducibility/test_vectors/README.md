@@ -27,5 +27,8 @@ The directory also contains:
 - `load_2026-12-17_n20.json`: 20 sequential EntryPoint UserOperations on one
   harness account, with per-operation gas, block, transaction hash and wall
   time.
+- `load_concurrent_*.json`: concurrent waves of two EntryPoint UserOperations
+  on two harness accounts sharing one AccountID, on the Base Sepolia staked
+  registry.
 - `prover_multitoken_*.json`: per-token prover round-trip measurements with
   `jwt_sha256` and proof fingerprints. The id_tokens themselves are not stored.
