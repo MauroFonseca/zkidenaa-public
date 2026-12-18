@@ -24,7 +24,7 @@ const publicClient = createPublicClient({ chain: baseSepolia, transport: http(RP
 const payer = privateKeyToAccount(pk);
 const walletClient = createWalletClient({ chain: baseSepolia, transport: http(RPC), account: payer });
 
-const signerFiles = ["/tmp/e2e_signer_account_a.json", "/tmp/e2e_signer_account_b.json"];
+const signerFiles = (process.env.SIGNER_FILES ?? "/tmp/e2e_signer_account_a.json,/tmp/e2e_signer_account_b.json").split(",").map((x) => x.trim()).filter(Boolean);
 const signerData = signerFiles.map((p) => JSON.parse(readFileSync(p, "utf8")));
 const ephemerals = signerData.map((d) => {
   const { secretKey } = decodeSuiPrivateKey(d.secret_key);
@@ -32,7 +32,7 @@ const ephemerals = signerData.map((d) => {
   if (acct.address.toLowerCase() !== d.eph_address.toLowerCase()) throw new Error("ephemeral mismatch");
   return acct;
 });
-if (signerData[0].account_id === signerData[1].account_id) throw new Error("accounts are not independent");
+if (new Set(signerData.map((d) => d.account_id)).size !== signerData.length) throw new Error("accounts are not independent");
 
 const signerArtifact = JSON.parse(readFileSync(new URL("../verifier/out/KernelZkLoginSigner.sol/KernelZkLoginSigner.json", import.meta.url), "utf8"));
 const accountArtifact = JSON.parse(readFileSync(new URL("../verifier/out/ZkLoginAccount.sol/ZkLoginAccount.json", import.meta.url), "utf8"));
@@ -82,7 +82,7 @@ const signer = deploySignerReceipt.contractAddress;
 console.log("signer", signer, "gas", deploySignerReceipt.gasUsed);
 
 const accounts = [];
-for (let i = 0; i < 2; i++) {
+for (let i = 0; i < signerData.length; i++) {
   const deployAccountHash = await walletClient.deployContract({ abi: accountArtifact.abi, bytecode: accountArtifact.bytecode.object, args: [signer] });
   const deployAccountReceipt = await publicClient.waitForTransactionReceipt({ hash: deployAccountHash });
   const account = deployAccountReceipt.contractAddress;
@@ -92,7 +92,7 @@ for (let i = 0; i < 2; i++) {
   const installHash = await walletClient.writeContract({ address: account, abi: ACCOUNT_HARNESS_ABI, functionName: "install", args: [proofData] });
   const installReceipt = await publicClient.waitForTransactionReceipt({ hash: installHash });
   if (installReceipt.status !== "success") throw new Error("install failed");
-  const fundHash = await walletClient.sendTransaction({ to: account, value: 50_000_000_000_000n });
+  const fundHash = await walletClient.sendTransaction({ to: account, value: 15_000_000_000_000n });
   await publicClient.waitForTransactionReceipt({ hash: fundHash });
   accounts.push({ index: i + 1, account_id: signerData[i].account_id, address: account, deploy_tx: deployAccountHash, deploy_gas: deployAccountReceipt.gasUsed.toString(), install_tx: installHash, install_gas: installReceipt.gasUsed.toString() });
   console.log(`account ${i + 1}: ${account} id=${signerData[i].account_id.slice(0, 12)}... deploy=${deployAccountReceipt.gasUsed} install=${installReceipt.gasUsed}`);
@@ -137,7 +137,7 @@ const summary = {
   gas_mean: Math.round(mean(gas)), gas_min: Math.min(...gas), gas_max: Math.max(...gas), results,
 };
 mkdirSync(new URL("../reproducibility/test_vectors", import.meta.url), { recursive: true });
-const out = new URL(`../reproducibility/test_vectors/load_concurrent_independent_${new Date().toISOString().replace(/[:.]/g, "-")}.json`, import.meta.url);
+const out = new URL(`../reproducibility/test_vectors/${process.env.OUT_PREFIX ?? "load_concurrent_fanout"}_${new Date().toISOString().replace(/[:.]/g, "-")}.json`, import.meta.url);
 writeFileSync(out, JSON.stringify(summary, null, 2));
 console.log("SUMMARY", JSON.stringify({ n: summary.n, mean: summary.latency_mean_s, p95: summary.latency_p95_s, gas_mean: summary.gas_mean }));
 console.log("saved", out.pathname);

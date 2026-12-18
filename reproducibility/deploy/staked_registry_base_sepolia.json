@@ -15,5 +15,51 @@
   "compatibility_verifier": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
   "registration_tx": "0x1950a46ca9112ed555586bd4ec6c4ac5d579ace44ed7ad11c307a9c90d36f50b",
   "registration_gas": "1380107",
-  "registration_block": "73413444"
+  "registration_block": "73413444",
+  "registrations": [
+    {
+      "tx": "0x1950a46ca9112ed555586bd4ec6c4ac5d579ace44ed7ad11c307a9c90d36f50b",
+      "gas": "1380107",
+      "block": "73413444",
+      "account_id": "0x1b2017da7e5393dbb0740b2f0a957eb4ef3d604a677ed4a022afc8fab9bae0ad"
+    },
+    {
+      "tx": "0x173b5dca21e1313276f1b9543afe2e480ab40ac431bde990d7eef485820f1a26",
+      "gas": "1379878",
+      "block": "73418460",
+      "account_id": "0x1cf6566b7121df1329e06a1f10633dad28af5294443e9808914913ea36cbeaab"
+    }
+  ],
+  "five_account_registrations": [
+    {
+      "tx": "0x11b86dab158481d87624bc27c1e1cc9c49e1cfffc6e54d0b9b574ad05adeb174",
+      "gas": "1380182",
+      "block": "73467286",
+      "account_id": "0x04e81d71df3b7260141097aae746c58404151f44cba4b5cb2dc10d69d466683d"
+    },
+    {
+      "tx": "0x45b41c5d366c438ff2cd16b0cfdedc8bedc0fa77f822358a0aaf9c9b588196ab",
+      "gas": "1380158",
+      "block": "73468935",
+      "account_id": "0xe0ac51e4c6272648797c49c65dbce24bae85469928d04fcff010c40cc5ef08aa"
+    },
+    {
+      "tx": "0xda48b0bbb9f911806e3f621566bdb62f015540ea34aeb1a935d9f6b97199782f",
+      "gas": "1380083",
+      "block": "73468981",
+      "account_id": "0xe93f7a9f080e896a3cd355f8c79d15720feb6c24b935ffa19b7b1f4d83d9ee82"
+    },
+    {
+      "tx": "0x772c7fab42b03db66ab83b64b84ecbaa873cc56e9391619a68833d4fc7ed6e74",
+      "gas": "1379914",
+      "block": "73469035",
+      "account_id": "0x36d9a22b78990712069a28e6e076bfcfc08c3126444993da81a5286c2493e8d1"
+    },
+    {
+      "tx": "0x2d26eadf75ea2d06f2c439123ce758fbd49f71f5e5a200e575990b8588cb079f",
+      "gas": "1379902",
+      "block": "73469083",
+      "account_id": "0xe515ce449f28b878e8a9fcf17fd3984c02034258d8203f1ac594afef214bdcec"
+    }
+  ]
 }

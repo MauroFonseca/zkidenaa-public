@@ -187,14 +187,24 @@ const gasPayerAccount = privateKeyToAccount(GAS_PAYER_PK);
 const walletClient = createWalletClient({ account: gasPayerAccount, chain: CHAIN, transport: viemHttp(RPC_URL) });
 const gasPayer = gasPayerAccount.address;
 
-// 1. ephemeral key + nonce
-const keyPair = new Secp256k1Keypair();
-const pubkeyBe = BigInt("0x" + Buffer.from(keyPair.getPublicKey().toSuiBytes()).toString("hex"));
+// 1. ephemeral key + nonce (or a pre-generated session for batch capture)
+const PREGEN = process.env.PREGEN_FILE ? JSON.parse(readFileSync(process.env.PREGEN_FILE, "utf8")) : null;
+let keyPair, pubkeyBe, expTimestamp, randomness, nonce;
+if (PREGEN) {
+  keyPair = Secp256k1Keypair.fromSecretKey(PREGEN.secret_key);
+  pubkeyBe = BigInt(PREGEN.pubkey);
+  expTimestamp = Number(PREGEN.expTimestamp);
+  randomness = BigInt(PREGEN.randomness);
+  nonce = PREGEN.nonce;
+} else {
+  keyPair = new Secp256k1Keypair();
+  pubkeyBe = BigInt("0x" + Buffer.from(keyPair.getPublicKey().toSuiBytes()).toString("hex"));
+  expTimestamp = Math.floor(Date.now() / 1000) + 3600;
+  randomness = generateRandomness();
+  nonce = generateNonce(keyPair.getPublicKey(), expTimestamp, randomness);
+}
 const pubkeyUpper = pubkeyBe / (2n ** 128n);
 const pubkeyLower = pubkeyBe % (2n ** 128n);
-const expTimestamp = Math.floor(Date.now() / 1000) + 3600;
-const randomness = generateRandomness();
-const nonce = generateNonce(keyPair.getPublicKey(), expTimestamp, randomness);
 console.log("ephemeral pubkey :", pubkeyBe.toString().slice(0, 24) + "...");
 console.log("expTimestamp     :", expTimestamp);
 
@@ -226,7 +236,7 @@ const modulusBytes = b64UrlDecodeToBytes(jwk.n);
 console.log("modulus (from JWKS): 256 bytes, kid", header.kid);
 
 // 5. user salt
-const userSalt = process.env.USER_SALT ? BigInt(process.env.USER_SALT) : BigInt(randomness);
+const userSalt = PREGEN ? BigInt(PREGEN.userSalt) : (process.env.USER_SALT ? BigInt(process.env.USER_SALT) : BigInt(randomness));
 console.log("user salt        :", userSalt.toString().slice(0, 24) + "...");
 
 // 6. Sui prover (validates the real JWT signature against Google JWKS)
@@ -281,7 +291,7 @@ const inputs = {
   modulus: packedModulus,
 };
 // Debug dump for cross-validation against crypto/src/main.rs (fastcrypto)
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 writeFileSync("/tmp/e2e_debug.json", JSON.stringify({
   jwt, epkUpper: pubkeyUpper.toString(), epkLower: pubkeyLower.toString(),
   addressSeed: addressSeed.toString(), maxEpoch: expTimestamp,
@@ -374,7 +384,7 @@ const updatedLog = receipt.logs.find(
 );
 const ephAddress = updatedLog ? "0x" + updatedLog.topics[2].slice(26) : "";
 writeFileSync("/tmp/e2e_signer.json", JSON.stringify({
-  secret_key: keyPair.getSecretKey(),
+  secret_key: PREGEN ? PREGEN.secret_key : keyPair.getSecretKey(),
   proof_data: calldata.slice(74),
   account_id: accountId,
   eph_address: ephAddress,
@@ -384,3 +394,4 @@ writeFileSync("/tmp/e2e_signer.json", JSON.stringify({
   block: receipt.blockNumber?.toString(),
 }, null, 2));
 console.log("signer data :", "/tmp/e2e_signer.json (local only)");
+process.exit(0);
