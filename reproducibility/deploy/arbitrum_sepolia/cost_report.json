@@ -1,0 +1,17 @@
+{
+  "chain": "Arbitrum Sepolia (421614)",
+  "txns": 8,
+  "gas_used_total": 12736711,
+  "cost_eth": 0.003114847911668,
+  "effective_gas_price_gwei_avg": 0.245,
+  "addresses": {
+    "PoseidonT3": "0xd9eb1a2ba2e0be610f4ef5f5475e84fecf64d162",
+    "Groth16Verifier_2": "0x8f468e988d462d6e870c3d0502af0eab5fcd1197",
+    "Groth16Verifier_3": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
+    "PermissionedJwkOracle": "0xe9f5b59817b26e372a5bece21a7651b8b48ea760",
+    "ZkLoginRegistry": "0x0aae0f53de7a398fa3481036fabc096b2373b3a1",
+    "KernelZkLoginSigner": "0x49763161c0951bfb13cb49a127fe8c2efc59d880"
+  },
+  "deployer": "0xCF202fc85A7199EE0B6D75DF18FC1ddF3a2eb4Ef",
+  "date": "2026-09-16"
+}

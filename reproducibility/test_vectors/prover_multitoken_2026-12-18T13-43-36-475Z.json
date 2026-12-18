@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-18T13:43:36.474Z",
+  "prover": "https://prover-dev.mystenlabs.com/v1",
+  "n_requested": 30,
+  "n_ok": 30,
+  "unique_proof_fingerprints": 30,
+  "distinct_jwt_sha256": 30,
+  "latency_mean_s": 2.029,
+  "latency_median_s": 1.982,
+  "latency_p95_s": 2.3,
+  "latency_min_s": 1.944,
+  "latency_max_s": 2.358,
+  "results": [
+    {
+      "index": 1,
+      "jwt_sha256": "9f822a264e27c5a2c923b94ec5ef0a670653edc7b30f2b5144d24c011a9bfac7",
+      "latency_s": 2.272,
+      "ok": true,
+      "proof_fingerprint": "10227119589672901787702440005011632928987257011204453761792214225296060766615"
+    },
+    {
+      "index": 2,
+      "jwt_sha256": "ced2f475fe36dbf452e250acc896fff0c5059d176adbd3903fa067cadc9880a2",
+      "latency_s": 2.116,
+      "ok": true,
+      "proof_fingerprint": "6790991211312185129563024169988843053403894558303721506603546266126229860188"
+    },
+    {
+      "index": 3,
+      "jwt_sha256": "49b72b77de11a8c9b27c99affcccb1eeab5bd1455513a2b14e09ae11075c652c",
+      "latency_s": 2.109,
+      "ok": true,
+      "proof_fingerprint": "5209029576417128269134445646768995553023789411434776039967788462399699773822"
+    },
+    {
+      "index": 4,
+      "jwt_sha256": "9abe32374bd2e705a5787e9ae8b23cf1c84aeccb2af31c7fdc92d6f1dd4f4698",
+      "latency_s": 2.286,
+      "ok": true,
+      "proof_fingerprint": "5873240621144604392370410257277888241594510335248095233979490901247151674681"
+    },
+    {
+      "index": 5,
+      "jwt_sha256": "f39263e52dfddc235fca3beb5fa8a8767697ed0d2d873b241eaa7e89d77db8b0",
+      "latency_s": 1.97,
+      "ok": true,
+      "proof_fingerprint": "2139945031053648139885413502600190753257934260365806932307558787241830917511"
+    },
+    {
+      "index": 6,
+      "jwt_sha256": "e9eeb0a097bec322439d368fec4c03c60723ca5a0ef0725ee6116edaf0b3f7a1",
+      "latency_s": 2.358,
+      "ok": true,
+      "proof_fingerprint": "19882055276758117568472909593017532728533010519646125075622493892011464153447"
+    },
+    {
+      "index": 7,
+      "jwt_sha256": "939258c3f1564b19e15f8f800ccfe773a8a2ae16f68d33b458a26bc07c33e220",
+      "latency_s": 1.963,
+      "ok": true,
+      "proof_fingerprint": "18775948213443253338782127781344175199760165870309193708825346909475261641381"
+    },
+    {
+      "index": 8,
+      "jwt_sha256": "0d98da7b953e56dac2510d8cbbb8ec94df0d6c7013044331a8f1cb4d71e5debf",
+      "latency_s": 1.982,
+      "ok": true,
+      "proof_fingerprint": "13717142679233575577888450499214329644927305093770260786384763834453673584935"
+    },
+    {
+      "index": 9,
+      "jwt_sha256": "75e37a317bb58699ee1714add5db053f31346ee6611e40dd83e21d1361ced5aa",
+      "latency_s": 1.987,
+      "ok": true,
+      "proof_fingerprint": "14787627308041707658749594664969448986975934399059943178582323309398429614442"
+    },
+    {
+      "index": 10,
+      "jwt_sha256": "6ce3f227423963b218c08f7cc5eaad4c591dff9085eddc71689811da7560ba0e",
+      "latency_s": 1.986,
+      "ok": true,
+      "proof_fingerprint": "6092188058668157100750887053756410459618890636873183328930158873949814730488"
+    },
+    {
+      "index": 11,
+      "jwt_sha256": "549ddcfef897286bdf811343eacd575ecb8e2f9ff3bfc40e619314b1f9f1f787",
+      "latency_s": 2.015,
+      "ok": true,
+      "proof_fingerprint": "15224617569524732642737788448415220537528645057155008796115075506764585265822"
+    },
+    {
+      "index": 12,
+      "jwt_sha256": "8b47ff94065c2cc658a4a9a3f8e818dfc6280e1af05d8193883f80ad10afc5a9",
+      "latency_s": 1.957,
+      "ok": true,
+      "proof_fingerprint": "16926951557656078764876473811336894693629653078585332597237189033342790798675"
+    },
+    {
+      "index": 13,
+      "jwt_sha256": "e7e6becec4d991d4c8815994745541bae428ba2be88f05e76cfcca2a3aebd90c",
+      "latency_s": 1.961,
+      "ok": true,
+      "proof_fingerprint": "3315788746205207118900622766188377282394418824630996232897788330486464352401"
+    },
+    {
+      "index": 14,
+      "jwt_sha256": "b4b00b2468213bde6f9d35dd371efa2411d5b14f89a54025f3e76be1f466a9f6",
+      "latency_s": 1.975,
+      "ok": true,
+      "proof_fingerprint": "21134743430084255441133081132404887275410547103963607337048132265788046109362"
+    },
+    {
+      "index": 15,
+      "jwt_sha256": "6dd5f283cadccc48a424b742083f39293403cbddab9d5983006a4018c16ced7a",
+      "latency_s": 1.969,
+      "ok": true,
+      "proof_fingerprint": "6346900063023978733143937799870310990598885268452482462328726884492597018084"
+    },
+    {
+      "index": 16,
+      "jwt_sha256": "82d657f29c0e74fc5ab5719554406ee41baec45d1c4ca39bc8db600d94ea7477",
+      "latency_s": 2.3,
+      "ok": true,
+      "proof_fingerprint": "12637312135179050595203607863648886491033234249864275464711471258475812919140"
+    },
+    {
+      "index": 17,
+      "jwt_sha256": "22155256bd5445119ca7abad8556066a7009e34044200c9a86b278cd275b1aa0",
+      "latency_s": 2.018,
+      "ok": true,
+      "proof_fingerprint": "10980173863142278610952748300622692682919030592026448839250030158307874584087"
+    },
+    {
+      "index": 18,
+      "jwt_sha256": "bc43585302a7570073039c6f9fbc449a46c1a976124f1960edf671167065fc55",
+      "latency_s": 1.963,
+      "ok": true,
+      "proof_fingerprint": "14217924206967080218764727405999988111465855095806686765262173070980727316685"
+    },
+    {
+      "index": 19,
+      "jwt_sha256": "5e5a4fd483fc05faf9f589c399e9413b943712592a6930d6eb51db49e858455e",
+      "latency_s": 1.955,
+      "ok": true,
+      "proof_fingerprint": "21348626934357480864781960462977890572439204841077421254610241914153927001428"
+    },
+    {
+      "index": 20,
+      "jwt_sha256": "c37a7af3b4d8d480cb5214739d6ec3633a5e31fd04d01fa7b633ff48d8eca29c",
+      "latency_s": 2.016,
+      "ok": true,
+      "proof_fingerprint": "14703307757849579993879700913612115050209438040437548687597404736184664611244"
+    },
+    {
+      "index": 21,
+      "jwt_sha256": "14c243a8cbb04f6c2e9d8b7fc94597b42652c8e0be6ab32b40f5a8196a4f5a03",
+      "latency_s": 1.953,
+      "ok": true,
+      "proof_fingerprint": "6376616375382051438714951922661747405993458292644411525453647779134637007530"
+    },
+    {
+      "index": 22,
+      "jwt_sha256": "ca97ba9cfb2f76913647dc9ffb5c172e84a503f7e2b7980b53554bc4f689a7cd",
+      "latency_s": 1.976,
+      "ok": true,
+      "proof_fingerprint": "924874178661036837663505773608842179213506221390338502165983454374880712059"
+    },
+    {
+      "index": 23,
+      "jwt_sha256": "b5fe4bfc75a996e7b908f3db147249b8089b13a4f9dc5b6e58b695faf954722c",
+      "latency_s": 1.944,
+      "ok": true,
+      "proof_fingerprint": "7074959651421362039846287337709315404693905701550505616507429463789366858163"
+    },
+    {
+      "index": 24,
+      "jwt_sha256": "bebb895d587328d8810638444062686f276fb0c4515e740e2370275f83ffbbe4",
+      "latency_s": 1.946,
+      "ok": true,
+      "proof_fingerprint": "977591062894495931212533336872144296866422527131595077687996817714932305049"
+    },
+    {
+      "index": 25,
+      "jwt_sha256": "a0bfa57c3e5f7f148a0650d56454806e1a4803f325b1bcfdcd9eefbf01db70d8",
+      "latency_s": 1.981,
+      "ok": true,
+      "proof_fingerprint": "9780791127447912914881407387104732278184455498394663563469109187292489077009"
+    },
+    {
+      "index": 26,
+      "jwt_sha256": "fc9cdff5fa8579f1187e64cd2e1f15620185274df5b5a87cbaf6a9c7854a694c",
+      "latency_s": 1.958,
+      "ok": true,
+      "proof_fingerprint": "20543103810820737618264299506682417080702701579403676615345499799470497242600"
+    },
+    {
+      "index": 27,
+      "jwt_sha256": "ee220e6f8ee00fdef986f23afcd19e21290ca95b11bfccb780529d0294f21f46",
+      "latency_s": 1.971,
+      "ok": true,
+      "proof_fingerprint": "1163804293310544637223451070445450532678220002800010627651107459795849625898"
+    },
+    {
+      "index": 28,
+      "jwt_sha256": "1256becc162f5771ec367a1e25cfe468157131e1153b9faa440afdf0e7ce412b",
+      "latency_s": 1.985,
+      "ok": true,
+      "proof_fingerprint": "229465759238521735287831739377188030848862593838764755490880594577688369240"
+    },
+    {
+      "index": 29,
+      "jwt_sha256": "4dc6c275e569beb03b66038d0858a00f6e87229300cce5245348b9ede3cd17c0",
+      "latency_s": 1.991,
+      "ok": true,
+      "proof_fingerprint": "1647190963219335448024864803758264607568379858634945786697226716391381418504"
+    },
+    {
+      "index": 30,
+      "jwt_sha256": "b8383da6b91ed5f1e095a79e0ff69a6e21cf569070a2c3c617bab7ab7c5e9504",
+      "latency_s": 2,
+      "ok": true,
+      "proof_fingerprint": "7442283880660864229520076425809959902176722075016071612602621932110179399322"
+    }
+  ]
+}

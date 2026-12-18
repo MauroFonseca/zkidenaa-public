@@ -1,0 +1,7 @@
+{
+  "PoseidonT3": "0xd9eb1a2ba2e0be610f4ef5f5475e84fecf64d162",
+  "Groth16Verifier": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
+  "PermissionedJwkOracle": "0xe9f5b59817b26e372a5bece21a7651b8b48ea760",
+  "ZkLoginRegistry": "0x0aae0f53de7a398fa3481036fabc096b2373b3a1",
+  "KernelZkLoginSigner": "0x49763161c0951bfb13cb49a127fe8c2efc59d880"
+}

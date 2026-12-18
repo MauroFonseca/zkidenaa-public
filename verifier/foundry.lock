@@ -1,0 +1,8 @@
+{
+  "lib/forge-std": {
+    "rev": "6abf66980050ab03a35b52bdab814f55001d6929"
+  },
+  "lib/solady": {
+    "rev": "dcdfab80f4e6cb9ac35c91610b2a2ec42689ec79"
+  }
+}

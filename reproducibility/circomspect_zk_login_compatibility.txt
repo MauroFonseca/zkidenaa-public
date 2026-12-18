@@ -1,0 +1,32 @@
+circomspect: analyzing function 'calculatePackedLength'
+circomspect: analyzing template 'PoseidonMerkleTree'
+circomspect: analyzing template 'AllInputsHash'
+circomspect: analyzing template 'ZkLoginCompatibility'
+warning: The output signal `packed` defined by the template `HashToField` is not constrained in `ZkLoginCompatibility`.
+    ┌─ /private/var/folders/r5/3r84x_rj547grn3vm343m9c00000gn/T/opencode/zkaa/crypto/circuits/zk_login_compatibility.circom:185:36
+    │
+185 │     component hashToFieldModulus = HashToField(16, 128, 248);
+    │                                    ^^^^^^^^^^^^^^^^^^^^^^^^^ The template `HashToField` is instantiated here.
+    │
+    = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#unused-output-signal.
+
+circomspect: analyzing template 'HashToField'
+warning: Using `Num2Bits` to convert field elements to bits may lead to aliasing issues.
+   ┌─ /private/var/folders/r5/3r84x_rj547grn3vm343m9c00000gn/T/opencode/zkaa/crypto/circuits/zk_login_compatibility.circom:87:23
+   │
+87 │         num2Bits[i] = Num2Bits(inWidth);
+   │                       ^^^^^^^^^^^^^^^^^ Circomlib template `Num2Bits` instantiated here.
+   │
+   = Consider using `Num2Bits_strict` if the input size may be >= than the prime size.
+   = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#non-strict-binary-conversion.
+
+warning: Using `Bits2Num` to convert arrays to field elements may lead to aliasing issues.
+   ┌─ /private/var/folders/r5/3r84x_rj547grn3vm343m9c00000gn/T/opencode/zkaa/crypto/circuits/zk_login_compatibility.circom:98:23
+   │
+98 │         bits2Num[i] = Bits2Num(packWidth);
+   │                       ^^^^^^^^^^^^^^^^^^^ Circomlib template `Bits2Num` instantiated here.
+   │
+   = Consider using `Bits2Num_strict` if the input size may be >= than the prime size.
+   = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#non-strict-binary-conversion.
+
+circomspect: 3 issues found.

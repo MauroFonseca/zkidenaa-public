@@ -1,0 +1,18 @@
+{
+  "date": "2026-09-17",
+  "chain": "Arbitrum Sepolia (421614)",
+  "flow": "Google OAuth id_token (nonce) -> prover-dev.mystenlabs.com -> Poseidon proof (snarkjs v1) -> updateAccount",
+  "client_id": "1054227002528-v1ek54uor6knbfjm1cmrofq91vp42u2r.apps.googleusercontent.com",
+  "jwt_kid": "f10f87405a979c1df36df26606734f33cd85c271",
+  "jwt_sub": "113405641123200495236",
+  "issuer_issB64": "yJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLC",
+  "account_id": "10635577424701155730267969894062...",
+  "eph_address": "0x923841510b162039deff0be9c0f4342876370ab5",
+  "tx_hash": "0x142d5bbbcfb7a280d027b11cd81901bd406c03251dbd85953274d3564433032c",
+  "block": 309947359,
+  "gas_used": 1383162,
+  "effective_gas_price_gwei": 0.242878,
+  "cost_eth": 0.000335939620236,
+  "calldata_bytes": 2084,
+  "status": "success (AccountUpdated event)"
+}

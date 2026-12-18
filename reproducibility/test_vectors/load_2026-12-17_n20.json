@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-17T20:45:21.506381Z",
+  "chain": "arbitrum_sepolia",
+  "account": "0x98b2333934596186593c8839ff5b08d7d5f339f3",
+  "signer": "0x49763161c0951bfb13cb49a127fe8c2efc59d880",
+  "registry": "0x0aae0f53De7A398fa3481036faBc096B2373b3a1",
+  "deploy_tx": null,
+  "deploy_gas": null,
+  "install_tx": null,
+  "install_gas": null,
+  "n": 20,
+  "latency_mean_s": 1.369,
+  "latency_p95_s": 1.878,
+  "latency_min_s": 1.198,
+  "latency_max_s": 1.918,
+  "gas_mean": 101442,
+  "gas_min": 99724,
+  "gas_max": 133912,
+  "results": [
+    {
+      "index": 1,
+      "nonce": "0",
+      "tx_hash": "0xaf9246d12735dedce92468df8add715fc6451dfde0877cfee396abc9d62366bc",
+      "block": "338534597",
+      "gas_used": "133912",
+      "latency_s": 1.692
+    },
+    {
+      "index": 2,
+      "nonce": "1",
+      "tx_hash": "0x919ef730cf98025e6bc53135482553361c982ed56897889241baad107151c05a",
+      "block": "338534604",
+      "gas_used": "99724",
+      "latency_s": 1.303
+    },
+    {
+      "index": 3,
+      "nonce": "2",
+      "tx_hash": "0xf5d6c3b67196094085eac04030f658323f1a504a1b409a4c1c85c00ead0cd389",
+      "block": "338534652",
+      "gas_used": "99724",
+      "latency_s": 1.255
+    },
+    {
+      "index": 4,
+      "nonce": "3",
+      "tx_hash": "0x4eaee2b3f0d09dbe6c019e5526b510848579ccdde920ae4d2ef5462f2875afaa",
+      "block": "338534658",
+      "gas_used": "99736",
+      "latency_s": 1.227
+    },
+    {
+      "index": 5,
+      "nonce": "4",
+      "tx_hash": "0xccb8a3e4f6d1f9a1a030ccc705f314bce13526b3ecd8d558cb563224b0ae4907",
+      "block": "338534662",
+      "gas_used": "99736",
+      "latency_s": 1.235
+    },
+    {
+      "index": 6,
+      "nonce": "5",
+      "tx_hash": "0xb569eba632e58acf837207fc9ae821676231dffb0ec4c320b9122f18827ae46f",
+      "block": "338534668",
+      "gas_used": "99724",
+      "latency_s": 1.238
+    },
+    {
+      "index": 7,
+      "nonce": "6",
+      "tx_hash": "0x6e9d0cbf02dd32e2467135fb611c5621b19cea23ef1c2388d31e0f2d970014f1",
+      "block": "338534671",
+      "gas_used": "99736",
+      "latency_s": 1.218
+    },
+    {
+      "index": 8,
+      "nonce": "7",
+      "tx_hash": "0xd93379f0259f7d4d42fb8e85f6b99c285f70cd3eb0469f1056fef7abed14aabe",
+      "block": "338534676",
+      "gas_used": "99736",
+      "latency_s": 1.237
+    },
+    {
+      "index": 9,
+      "nonce": "8",
+      "tx_hash": "0xd15600118914e016a1a04f66acfb2082ba429c4b0f8e338ee0c9afbdad3c12ef",
+      "block": "338534681",
+      "gas_used": "99736",
+      "latency_s": 1.282
+    },
+    {
+      "index": 10,
+      "nonce": "9",
+      "tx_hash": "0xd92552b24ab4682e2c3e5422250b4b30e9a9c61e0357e51e12742da1eebc8d15",
+      "block": "338534793",
+      "gas_used": "99736",
+      "latency_s": 1.878
+    },
+    {
+      "index": 11,
+      "nonce": "10",
+      "tx_hash": "0xf7d1f16b74b2410ea9b82eb930d3377fbc84de656e00bf0a03a44b8e26ec7817",
+      "block": "338534798",
+      "gas_used": "99736",
+      "latency_s": 1.758
+    },
+    {
+      "index": 12,
+      "nonce": "11",
+      "tx_hash": "0xdbcbb354b02a0268d2b330642e00f0f66d95449f17f1c2cf47251d19fec8ed5a",
+      "block": "338534806",
+      "gas_used": "99736",
+      "latency_s": 1.229
+    },
+    {
+      "index": 13,
+      "nonce": "12",
+      "tx_hash": "0x0dfbd95263c383053898316a436f31e19f5161598e05ea88acd0163fa5302079",
+      "block": "338534812",
+      "gas_used": "99736",
+      "latency_s": 1.299
+    },
+    {
+      "index": 14,
+      "nonce": "13",
+      "tx_hash": "0xe717461314a20a733022fb980b09e2712f8eea0f9010f2ce49a51ee53f80b91b",
+      "block": "338534816",
+      "gas_used": "99724",
+      "latency_s": 1.214
+    },
+    {
+      "index": 15,
+      "nonce": "14",
+      "tx_hash": "0x79fd205d0a6304b15a80230b0a2d939af399fba53a74afe4f80d48a14adad8db",
+      "block": "338534822",
+      "gas_used": "99736",
+      "latency_s": 1.206
+    },
+    {
+      "index": 16,
+      "nonce": "15",
+      "tx_hash": "0x757c2362993fdbc518955bb2974bd48911e1fee4c91ff661cfad975af1bede99",
+      "block": "338534828",
+      "gas_used": "99736",
+      "latency_s": 1.533
+    },
+    {
+      "index": 17,
+      "nonce": "16",
+      "tx_hash": "0x82b0b2747e26d4fd0359455a2ce17794363337da57efe51dc12008e299805182",
+      "block": "338534832",
+      "gas_used": "99736",
+      "latency_s": 1.198
+    },
+    {
+      "index": 18,
+      "nonce": "17",
+      "tx_hash": "0x0c496976058e245eea2d5473a68e6ef0b12ab5a4da7868029b342143d28ff0b2",
+      "block": "338534837",
+      "gas_used": "99736",
+      "latency_s": 1.237
+    },
+    {
+      "index": 19,
+      "nonce": "18",
+      "tx_hash": "0x81d20246dfa341177ad00fd9d843f9a40fdc26b22db8355a19b5f4014e0da726",
+      "block": "338534844",
+      "gas_used": "99736",
+      "latency_s": 1.918
+    },
+    {
+      "index": 20,
+      "nonce": "19",
+      "tx_hash": "0xdd00dd38f289e0fd16726553b9d8cdafc5c77f3cb5d77dcffdee99ef1690c16f",
+      "block": "338534850",
+      "gas_used": "99724",
+      "latency_s": 1.231
+    }
+  ]
+}

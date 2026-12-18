@@ -1,0 +1,5 @@
+Picus (Veridise QED2) — weak safety / under-constrained verification
+Circuit: zk_login_compatibility (R1CS --O0, BN254)
+Solver: Z3 5.1.0 | Date: 2026-09-14
+Command: run-picus --solver z3 --json - --timeout 300000 <r1cs>
+Result: "The circuit is properly constrained" (weak safety verified)

@@ -1,0 +1,19 @@
+[profile.default]
+solc = "0.8.29"
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+
+# Baseline (direct Poseidon-8) requires --via-ir (stack-too-deep otherwise);
+# kept in a separate profile so it does not affect the core measurements.
+[profile.baseline]
+src = "baseline"
+test = "baseline"
+script = "baseline"
+out = "out-baseline"
+solc = "0.8.37"
+via_ir = true
+libs = ["lib"]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
