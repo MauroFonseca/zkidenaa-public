@@ -375,6 +375,24 @@ const proof = {
 
 // 10. on-chain updateAccount
 const calldata = encodeFunctionData({ abi: UPDATE_ACCOUNT_ABI, functionName: "updateAccount", args: [proof] });
+if (process.env.SKIP_TX === "1") {
+  const accountId = keccak256(encodeAbiParameters(
+    [{ type: "uint256" }, { type: "string" }],
+    [addressSeed, issCanonical],
+  ));
+  writeFileSync("/tmp/e2e_signer.json", JSON.stringify({
+    secret_key: PREGEN ? PREGEN.secret_key : keyPair.getSecretKey(),
+    proof_data: calldata.slice(74),
+    account_id: accountId,
+    eph_address: "",
+    expTimestamp,
+    user_salt: userSalt.toString(),
+    tx_hash: null,
+    block: null,
+  }, null, 2));
+  console.log("proof-only:", accountId);
+  process.exit(0);
+}
 console.log("\n> Sending updateAccount to", REGISTRY);
 console.log("  calldata bytes :", (calldata.length - 2) / 2);
 const txHash = await sendTx(REGISTRY, calldata);

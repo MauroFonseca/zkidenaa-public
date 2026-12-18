@@ -4,7 +4,7 @@
   "deploy_tx": "0xc3ef0372dbec608c719c5c8d1eaadf79ce254e32d91326847fa26b13cccf21ba",
   "deploy_gas": "4496949",
   "deploy_block": "73506734",
-  "staked": false,
+  "staked": true,
   "oracle": "0xE9f5b59817b26E372a5BecE21a7651b8b48ea760",
   "jwt_verifier": "0x8f468e988d462d6e870c3d0502af0eab5fcd1197",
   "compatibility_verifier": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
@@ -12,5 +12,42 @@
   "oracle_key_registration_tx": "0xcd019ebc1ef0bafea1a21da0da6d51a6bff9d49c8b1de28d792c7bdca50865a7",
   "registration_tx": "0x96479dfef42797052cad1be05bffcba29cdbfe03880d6018d55e4bb73e4e8932",
   "registration_gas": "1622325",
-  "registration_block": "73507518"
+  "registration_block": "73507518",
+  "stake_tx": "0xaed6cec44e4de826c5461ee56510092a168783d75a1d970dc7d60abdb76dfa7c",
+  "stake_gas": "61207",
+  "stake_block": "73512178",
+  "stake_wei": "1000000000000000",
+  "unstake_delay_sec": 86400,
+  "five_account_registrations": [
+    {
+      "tx": "0x8e7addf043267f9f53fbcf132c95433aa18fef8b4f44cf6fa5882699f486bbd3",
+      "gas": "1622361",
+      "block": "73513609",
+      "account_id": "0x64a80aa842a57ec6097e4e65b47852ae97ce67d89f48184f52e661071b284436"
+    },
+    {
+      "tx": "0x6271f7a4d5eade305a3df3c325f919c7806127c8e42f9e03316535ab485025a6",
+      "gas": "1622581",
+      "block": "73513646",
+      "account_id": "0x0abc14aa46750ed1efd4659b7ba223f1c5bb1f5a5ec376f8909b9e262d75d468"
+    },
+    {
+      "tx": "0xdc5a51f026c2756835b606ae77d5766ad5dc99e992f6ab83818e465294cd0120",
+      "gas": "1622593",
+      "block": "73513682",
+      "account_id": "0xcc7d133ba4176674da26444619b41953761742a74b011f8165694a7295b077f8"
+    },
+    {
+      "tx": "0x22b430763667667307a175b5b3aee533702fd1880192ff9862183aa80e1923bc",
+      "gas": "1622376",
+      "block": "73513718",
+      "account_id": "0x00c0e8a49f26fa60824a0183fe64205c93c6be98776d85f16cb32b4082678bbf"
+    },
+    {
+      "tx": "0xc4ed1814e9cabc1c3252dee2176d862cffbe0103f7291517642e9e9acc75115b",
+      "gas": "1622581",
+      "block": "73513752",
+      "account_id": "0x818169b0bbe25b6077ee160cabaf4f282b3c9d0c1bf651374e31c94c4769b8af"
+    }
+  ]
 }

@@ -29,7 +29,7 @@ const signerData = signerFiles.map((p) => JSON.parse(readFileSync(p, "utf8")));
 const ephemerals = signerData.map((d) => {
   const { secretKey } = decodeSuiPrivateKey(d.secret_key);
   const acct = privateKeyToAccount(toHex(secretKey));
-  if (acct.address.toLowerCase() !== d.eph_address.toLowerCase()) throw new Error("ephemeral mismatch");
+  if (d.eph_address && acct.address.toLowerCase() !== d.eph_address.toLowerCase()) throw new Error("ephemeral mismatch");
   return acct;
 });
 if (new Set(signerData.map((d) => d.account_id)).size !== signerData.length) throw new Error("accounts are not independent");
