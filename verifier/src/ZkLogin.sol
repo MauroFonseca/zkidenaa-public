@@ -1237,24 +1237,48 @@ library ZkLoginIssuer {
         uint256 lastOffset = (uint256(indexMod4) + n - 1) % 4;
         if (lastOffset == 0) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
 
-        uint256 skipStart = 2 * uint256(indexMod4);
-        uint256 skipEnd = 2 * (3 - lastOffset);
-        uint256 usableBits = n * 6 - skipStart - skipEnd;
+        uint256 startBit = 2 * uint256(indexMod4);
+        uint256 endBit = n * 6 - 2 * (3 - lastOffset);
+        bytes memory raw = _decodeIssuer(s, startBit, endBit, issB64);
+        return _issuerValue(raw, issB64);
+    }
+
+    function _decodeIssuer(bytes memory s, uint256 startBit, uint256 endBit, string memory issB64)
+        private
+        pure
+        returns (bytes memory raw)
+    {
+        if (endBit <= startBit) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+        uint256 usableBits = endBit - startBit;
         if (usableBits % 8 != 0) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
 
-        bytes memory raw = new bytes(usableBits / 8);
-        for (uint256 j = 0; j < raw.length; j++) {
-            uint256 v;
-            for (uint256 b = 0; b < 8; b++) {
-                uint256 k = skipStart + 8 * j + b;
-                uint256 sextet = _sextet(s[k / 6]);
-                if (sextet > 63) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
-                v = (v << 1) | ((sextet >> (5 - (k % 6))) & 1);
-            }
-            raw[j] = bytes1(uint8(v));
-        }
+        raw = new bytes(usableBits / 8);
+        uint256 firstK = startBit / 6;
+        uint256 lastK = (endBit - 1) / 6;
+        uint256 acc;
+        uint256 accBits;
+        uint256 outPos;
+        uint256 target = raw.length;
 
-        return _issuerValue(raw, issB64);
+        for (uint256 k = firstK; k <= lastK; k++) {
+            uint256 sextet = _sextet(s[k]);
+            if (sextet > 63) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+            acc = (acc << 6) | sextet;
+            accBits += 6;
+
+            if (k == firstK && startBit % 6 != 0) {
+                accBits -= startBit % 6;
+                acc = acc & ((uint256(1) << accBits) - 1);
+            }
+
+            while (accBits >= 8 && outPos < target) {
+                accBits -= 8;
+                raw[outPos] = bytes1(uint8(acc >> accBits));
+                acc = acc & ((uint256(1) << accBits) - 1);
+                outPos++;
+            }
+        }
+        if (outPos != target) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
     }
 
     /// @dev Expects exactly `"iss":"<value>"` followed by one delimiter, `,` or `}`.
