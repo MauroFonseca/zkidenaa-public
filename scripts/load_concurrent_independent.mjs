@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 /**
- * Concurrent multi-account load test on Base Sepolia against the staked registry.
+ * Concurrent load test with two independent AccountIDs on the staked Base
+ * Sepolia registry. Each account has its own proof and ephemeral key.
  *
- * Deploys a KernelZkLoginSigner bound to the staked registry, two ZkLoginAccount
- * harnesses, installs the current session proof on both, and sends waves of
- * two simultaneous EntryPoint handleOps transactions (one per account).
- *
- * Usage: GAS_PAYER_PK=0x... node scripts/load_concurrent.mjs
+ * Usage: GAS_PAYER_PK=0x... node scripts/load_concurrent_independent.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import {
@@ -27,16 +24,18 @@ const publicClient = createPublicClient({ chain: baseSepolia, transport: http(RP
 const payer = privateKeyToAccount(pk);
 const walletClient = createWalletClient({ chain: baseSepolia, transport: http(RPC), account: payer });
 
-const signerData = JSON.parse(readFileSync("/tmp/e2e_signer.json", "utf8"));
-const { secretKey } = decodeSuiPrivateKey(signerData.secret_key);
-const ephemeral = privateKeyToAccount(toHex(secretKey));
-if (ephemeral.address.toLowerCase() !== signerData.eph_address.toLowerCase()) {
-  throw new Error("ephemeral key does not match signer file");
-}
+const signerFiles = ["/tmp/e2e_signer_account_a.json", "/tmp/e2e_signer_account_b.json"];
+const signerData = signerFiles.map((p) => JSON.parse(readFileSync(p, "utf8")));
+const ephemerals = signerData.map((d) => {
+  const { secretKey } = decodeSuiPrivateKey(d.secret_key);
+  const acct = privateKeyToAccount(toHex(secretKey));
+  if (acct.address.toLowerCase() !== d.eph_address.toLowerCase()) throw new Error("ephemeral mismatch");
+  return acct;
+});
+if (signerData[0].account_id === signerData[1].account_id) throw new Error("accounts are not independent");
 
 const signerArtifact = JSON.parse(readFileSync(new URL("../verifier/out/KernelZkLoginSigner.sol/KernelZkLoginSigner.json", import.meta.url), "utf8"));
 const accountArtifact = JSON.parse(readFileSync(new URL("../verifier/out/ZkLoginAccount.sol/ZkLoginAccount.json", import.meta.url), "utf8"));
-
 const ACCOUNT_HARNESS_ABI = [
   { type: "function", name: "install", stateMutability: "nonpayable", inputs: [{ name: "proof", type: "bytes" }], outputs: [] },
   { type: "function", name: "ping", stateMutability: "nonpayable", inputs: [], outputs: [] },
@@ -53,12 +52,10 @@ const ENTRYPOINT_ABI = [
   { type: "function", name: "getUserOpHash", stateMutability: "view", inputs: [{ name: "userOp", type: "tuple", components: OP_COMPONENTS }], outputs: [{ name: "", type: "bytes32" }] },
   { type: "function", name: "handleOps", stateMutability: "nonpayable", inputs: [{ name: "ops", type: "tuple[]", components: OP_COMPONENTS }, { name: "beneficiary", type: "address" }], outputs: [] },
 ];
-
 const verificationGasLimit = 300_000n;
 const callGasLimit = 100_000n;
 const preVerificationGas = 100_000n;
-const gasPrice = await publicClient.getGasPrice();
-const maxFeePerGas = gasPrice * 2n;
+const maxFeePerGas = (await publicClient.getGasPrice()) * 2n;
 const accountGasLimits = toHex((verificationGasLimit << 128n) | callGasLimit, { size: 32 });
 const gasFeesPacked = toHex(maxFeePerGas, { size: 32 });
 const callData = encodeFunctionData({ abi: ACCOUNT_HARNESS_ABI, functionName: "ping" });
@@ -66,7 +63,7 @@ const callData = encodeFunctionData({ abi: ACCOUNT_HARNESS_ABI, functionName: "p
 function buildOp(sender, nonce, signature) {
   return { sender, nonce, initCode: "0x", callData, accountGasLimits, preVerificationGas, gasFees: gasFeesPacked, paymasterAndData: "0x", signature };
 }
-async function signOp(op) {
+async function signOp(ephemeral, op) {
   const hash = await publicClient.readContract({ address: ENTRYPOINT, abi: ENTRYPOINT_ABI, functionName: "getUserOpHash", args: [op] });
   const rawSig = await ephemeral.sign({ hash });
   const recovered = await recoverAddress({ hash, signature: rawSig });
@@ -79,7 +76,6 @@ async function signOp(op) {
 }
 
 console.log("payer", payer.address, "balance", formatEther(await publicClient.getBalance({ address: payer.address })));
-console.log("deploying signer bound to staked registry", REGISTRY);
 const deploySignerHash = await walletClient.deployContract({ abi: signerArtifact.abi, bytecode: signerArtifact.bytecode.object, args: [REGISTRY] });
 const deploySignerReceipt = await publicClient.waitForTransactionReceipt({ hash: deploySignerHash });
 const signer = deploySignerReceipt.contractAddress;
@@ -90,72 +86,58 @@ for (let i = 0; i < 2; i++) {
   const deployAccountHash = await walletClient.deployContract({ abi: accountArtifact.abi, bytecode: accountArtifact.bytecode.object, args: [signer] });
   const deployAccountReceipt = await publicClient.waitForTransactionReceipt({ hash: deployAccountHash });
   const account = deployAccountReceipt.contractAddress;
-  const proofData = signerData.proof_data.startsWith("0x") ? signerData.proof_data : "0x" + signerData.proof_data;
+  const pd = signerData[i].proof_data;
+  const proofData = pd.startsWith("0x") ? pd : "0x" + pd;
   await publicClient.simulateContract({ account: payer, address: account, abi: ACCOUNT_HARNESS_ABI, functionName: "install", args: [proofData] });
   const installHash = await walletClient.writeContract({ address: account, abi: ACCOUNT_HARNESS_ABI, functionName: "install", args: [proofData] });
   const installReceipt = await publicClient.waitForTransactionReceipt({ hash: installHash });
   if (installReceipt.status !== "success") throw new Error("install failed");
-  // Fund the account harness for EntryPoint prefund.
   const fundHash = await walletClient.sendTransaction({ to: account, value: 50_000_000_000_000n });
   await publicClient.waitForTransactionReceipt({ hash: fundHash });
-  accounts.push({ index: i + 1, address: account, deploy_tx: deployAccountHash, deploy_gas: deployAccountReceipt.gasUsed.toString(), install_tx: installHash, install_gas: installReceipt.gasUsed.toString() });
-  console.log(`account ${i + 1}: ${account} deploy=${deployAccountReceipt.gasUsed} install=${installReceipt.gasUsed}`);
+  accounts.push({ index: i + 1, account_id: signerData[i].account_id, address: account, deploy_tx: deployAccountHash, deploy_gas: deployAccountReceipt.gasUsed.toString(), install_tx: installHash, install_gas: installReceipt.gasUsed.toString() });
+  console.log(`account ${i + 1}: ${account} id=${signerData[i].account_id.slice(0, 12)}... deploy=${deployAccountReceipt.gasUsed} install=${installReceipt.gasUsed}`);
 }
 
 const results = [];
 for (let w = 0; w < WAVES; w++) {
   const prepared = [];
-  for (const acct of accounts) {
+  for (let i = 0; i < accounts.length; i++) {
+    const acct = accounts[i];
     const nonce = await publicClient.readContract({ address: ENTRYPOINT, abi: ENTRYPOINT_ABI, functionName: "getNonce", args: [acct.address, 0n] });
-    const baseOp = buildOp(acct.address, nonce, "0x");
-    const finalOp = await signOp(baseOp);
+    const finalOp = await signOp(ephemerals[i], buildOp(acct.address, nonce, "0x"));
     prepared.push({ acct, op: finalOp });
   }
   const payerNonce = await publicClient.getTransactionCount({ address: payer.address, blockTag: "pending" });
-  const sends = prepared.map((p, j) => {
+  const waveResults = await Promise.all(prepared.map((p, j) => {
     const data = encodeFunctionData({ abi: ENTRYPOINT_ABI, functionName: "handleOps", args: [[p.op], payer.address] });
     const t0 = process.hrtime.bigint();
     return walletClient.sendTransaction({ to: ENTRYPOINT, data, nonce: payerNonce + j, gas: 600_000n, maxFeePerGas, maxPriorityFeePerGas: 0n })
       .then(async (hash) => {
         const receipt = await publicClient.waitForTransactionReceipt({ hash });
         const dt = Number(process.hrtime.bigint() - t0) / 1e9;
-        return { sender: p.acct.address, tx_hash: hash, status: receipt.status, gas_used: receipt.gasUsed.toString(), block: receipt.blockNumber.toString(), latency_s: Number(dt.toFixed(3)) };
+        return { sender: p.acct.address, account_id: p.acct.account_id, tx_hash: hash, status: receipt.status, gas_used: receipt.gasUsed.toString(), block: receipt.blockNumber.toString(), latency_s: Number(dt.toFixed(3)) };
       });
-  });
-  const waveResults = await Promise.all(sends);
+  }));
   for (const r of waveResults) {
     if (r.status !== "success") throw new Error("operation failed: " + r.tx_hash);
-    console.log(`wave ${w + 1}: sender=${r.sender.slice(0, 10)} gas=${r.gas_used} latency=${r.latency_s}s`);
+    console.log(`wave ${w + 1}: sender=${r.sender.slice(0, 10)} id=${r.account_id.slice(0, 10)} gas=${r.gas_used} latency=${r.latency_s}s`);
   }
   results.push(...waveResults);
 }
-
 const lat = results.map((r) => r.latency_s).sort((a, b) => a - b);
 const gas = results.map((r) => Number(r.gas_used));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const p95 = lat[Math.min(lat.length - 1, Math.ceil(0.95 * lat.length) - 1)];
 const summary = {
-  date: new Date().toISOString(),
-  chain: "base_sepolia",
-  registry: REGISTRY,
-  signer,
-  signer_deploy_tx: deploySignerHash,
-  signer_deploy_gas: deploySignerReceipt.gasUsed.toString(),
-  accounts,
-  waves: WAVES,
-  concurrent_accounts: accounts.length,
-  n: results.length,
-  latency_mean_s: Number(mean(lat).toFixed(3)),
-  latency_p95_s: Number(p95.toFixed(3)),
-  latency_min_s: Number(lat[0].toFixed(3)),
-  latency_max_s: Number(lat[lat.length - 1].toFixed(3)),
-  gas_mean: Math.round(mean(gas)),
-  gas_min: Math.min(...gas),
-  gas_max: Math.max(...gas),
-  results,
+  date: new Date().toISOString(), chain: "base_sepolia", registry: REGISTRY, signer,
+  signer_deploy_tx: deploySignerHash, signer_deploy_gas: deploySignerReceipt.gasUsed.toString(),
+  accounts, waves: WAVES, concurrent_accounts: accounts.length, independent_account_ids: true,
+  n: results.length, latency_mean_s: Number(mean(lat).toFixed(3)), latency_p95_s: Number(p95.toFixed(3)),
+  latency_min_s: Number(lat[0].toFixed(3)), latency_max_s: Number(lat[lat.length - 1].toFixed(3)),
+  gas_mean: Math.round(mean(gas)), gas_min: Math.min(...gas), gas_max: Math.max(...gas), results,
 };
 mkdirSync(new URL("../reproducibility/test_vectors", import.meta.url), { recursive: true });
-const out = new URL(`../reproducibility/test_vectors/load_concurrent_${new Date().toISOString().replace(/[:.]/g, "-")}.json`, import.meta.url);
+const out = new URL(`../reproducibility/test_vectors/load_concurrent_independent_${new Date().toISOString().replace(/[:.]/g, "-")}.json`, import.meta.url);
 writeFileSync(out, JSON.stringify(summary, null, 2));
 console.log("SUMMARY", JSON.stringify({ n: summary.n, mean: summary.latency_mean_s, p95: summary.latency_p95_s, gas_mean: summary.gas_mean }));
 console.log("saved", out.pathname);
