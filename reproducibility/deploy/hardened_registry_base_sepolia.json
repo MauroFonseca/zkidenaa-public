@@ -1,0 +1,16 @@
+{
+  "chain": "base_sepolia",
+  "registry": "0xdbca2996fba6bdf8accc259809cd665785c713b4",
+  "deploy_tx": "0xc3ef0372dbec608c719c5c8d1eaadf79ce254e32d91326847fa26b13cccf21ba",
+  "deploy_gas": "4496949",
+  "deploy_block": "73506734",
+  "staked": false,
+  "oracle": "0xE9f5b59817b26E372a5BecE21a7651b8b48ea760",
+  "jwt_verifier": "0x8f468e988d462d6e870c3d0502af0eab5fcd1197",
+  "compatibility_verifier": "0xdfac677c2e4973b76e7121dbd8413e732b75fb85",
+  "canonical_issuer": "https://accounts.google.com",
+  "oracle_key_registration_tx": "0xcd019ebc1ef0bafea1a21da0da6d51a6bff9d49c8b1de28d792c7bdca50865a7",
+  "registration_tx": "0x96479dfef42797052cad1be05bffcba29cdbfe03880d6018d55e4bb73e4e8932",
+  "registration_gas": "1622325",
+  "registration_block": "73507518"
+}
