@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ZkIdenAA reproducibility harness.
+# ZkIdenAA reproducibility harness (TDSC major revision).
 #
-# Reproduces the circuit and gas measurements reported in the paper:
+# Reproduces the circuit and gas measurements reported in Tables III/IV:
 #   1. Compile the Compatibility Circuit (circom)
 #   2. Print R1CS statistics (snarkjs r1cs info)
 #   3. Static analysis (circomspect)

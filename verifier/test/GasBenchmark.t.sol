@@ -6,7 +6,7 @@ import {Groth16Verifier as ZkLoginCompatibilityVerifier} from "../src/external/Z
 import {Groth16Verifier as ZkLoginVerifier} from "../src/external/ZkLoginVerifier.sol";
 import {PoseidonT3} from "../src/external/PoseidonT3.sol";
 
-/// @notice Gas benchmarks for the ZkIdenAA on-chain pipeline.
+/// @notice Gas benchmarks for the ZkIdenAA on-chain pipeline (TDSC major revision).
 /// @dev Measured with a VALID Groth16 proof for the Compatibility Circuit, generated
 ///      from the committed zkey (sdk/ts/proving/zk_login_compatibility.zkey) using
 ///      snarkjs fullprove. The JWT verifier cost is measured with an arbitrary proof

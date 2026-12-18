@@ -60,6 +60,12 @@ library ZkLoginErrors {
     error PoseidonProofVerificationFailed(bytes reason); // 0x566d8b5a
     /// @notice Thrown when a compressed public key is invalid
     error InvalidEphemeralPubkey(uint256[2] ephemeralPubkey); // 0xeac9fcc7
+    /// @notice Thrown when a proof statement (h1, h2) was already accepted; prevents replay
+    error ProofAlreadyUsed(bytes32 statement);
+    /// @notice Thrown when issB64 does not decode to a single-claim "iss" JSON fragment
+    error InvalidIssuerClaim(string issB64);
+    /// @notice Thrown when indexMod4 is outside the supported range for issuer decoding
+    error InvalidIssuerIndex(uint8 indexMod4);
 }
 
 /**
@@ -98,6 +104,8 @@ library ZkLogin {
         IZkLoginJwtProofVerifier jwtVerifier;
         IZkLoginPoseidonProofVerifier poseidonVerifier;
         IZkLoginJwkOracle jwkOracle;
+        /// @dev keccak256(h1, h2) of every accepted statement. A statement is accepted once.
+        mapping(bytes32 statement => bool used) consumedStatements;
     }
 
     /// @notice Signature data structure
@@ -219,6 +227,23 @@ library ZkLogin {
         }
 
         return ZkLoginState.processSignatureCalldata(self, accountIdentifier, sig, messageHash);
+    }
+
+    /**
+     * @notice Read-only signature check for ERC-4337 validation
+     * @param self The ZkLogin state
+     * @param accountIdentifier The identifier of the account
+     * @param signature The encoded signature
+     * @param messageHash The signed hash
+     * @return expTimestamp The session expiry
+     */
+    function authorizeSignature(
+        State storage self,
+        AccountIdentifier accountIdentifier,
+        bytes calldata signature,
+        bytes32 messageHash
+    ) internal view returns (uint64 expTimestamp) {
+        return ZkLoginState.authorizeSignature(self, accountIdentifier, signature, messageHash);
     }
 
     /**
@@ -392,12 +417,53 @@ library ZkLoginState {
         proof.validateCalldata();
         proof.verifyCalldata(self.jwtVerifier, self.poseidonVerifier, self.jwkOracle);
 
+        // Each statement (h1, h2) installs at most one session. Replaying an older proof
+        // from calldata history therefore cannot overwrite a newer key.
+        bytes32 statement = keccak256(abi.encode(proof.poseidonProof.pubSignals));
+        if (self.consumedStatements[statement]) {
+            revert ZkLoginErrors.ProofAlreadyUsed(statement);
+        }
+        self.consumedStatements[statement] = true;
+
         account = ZkLoginAccount.fromProofCalldata(proof);
+        if (account.expTimestamp < block.timestamp) {
+            revert ZkLoginErrors.ExpiredEphAddress(account.expTimestamp, uint64(block.timestamp));
+        }
 
         self.accounts[account.accountIdentifier] = account;
 
         emit ZkLoginEvents.AccountUpdated(account.accountIdentifier, account.ephAddress, account.expTimestamp);
     }
+
+    /**
+     * @notice Checks an ephemeral signature without writing state. Used by ERC-4337
+     *         validation, which must not modify storage or verify proofs.
+     * @dev Rejects signatures that carry an embedded proof.
+     * @return expTimestamp The session expiry for the EntryPoint validUntil field.
+     */
+    function authorizeSignature(
+        ZkLogin.State storage self,
+        ZkLogin.AccountIdentifier accountIdentifier,
+        bytes calldata signature,
+        bytes32 messageHash
+    ) internal view returns (uint64 expTimestamp) {
+        ZkLogin.Account memory account = self.accounts[accountIdentifier];
+        if (account.ephAddress == address(0)) {
+            revert ZkLoginErrors.InvalidEphemeralSignature();
+        }
+
+        ZkLogin.Signature calldata sig;
+        assembly {
+            sig := signature.offset
+        }
+        if (sig.proof.optionalEncodedProof.length != 0) {
+            revert ZkLoginErrors.InvalidEphemeralSignature();
+        }
+
+        account.verifySignatureCalldata(sig, messageHash);
+        return account.expTimestamp;
+    }
+
 
     /**
      * @notice Process a signature with optional proof
@@ -629,6 +695,8 @@ library ZkLoginProofParams {
         if (params.addressSeed == 0) {
             revert ZkLoginErrors.InvalidProofParamsAddressSeed(params.addressSeed);
         }
+        // addressSeed enters Poseidon and AccountID as an integer, so it must be a canonical field element.
+        ZkLoginBN254.assertBounds(params.addressSeed);
 
         if (bytes(params.issB64).length > MAX_ISSUER_B64_LENGTH) {
             revert ZkLoginErrors.InvalidProofParamsIssB64(params.issB64);
@@ -649,7 +717,7 @@ library ZkLoginProofParams {
 
         // This step is necessary to ensure sanity when hashing these values later
         for (uint256 i = 0; i < params.modulus.length; i++) {
-            if (params.modulus[i] >= type(uint128).max) {
+            if (params.modulus[i] > type(uint128).max) {
                 revert ZkLoginErrors.InvalidProofParamsModulusValue(i, params.modulus[i]);
             }
         }
@@ -662,9 +730,10 @@ library ZkLoginProofParams {
      * @dev Checks that all parameters are valid
      */
     function verifyCalldata(ZkLogin.ProofParams calldata params, IZkLoginJwkOracle jwkOracle) internal view {
-        (uint256[] memory modulus, bool found) = jwkOracle.getModulus(params.issB64, _getKid(params));
+        string memory iss = ZkLoginIssuer.canonical(params.issB64, params.issIndexInPayloadMod4);
+        (uint256[] memory modulus, bool found) = jwkOracle.getModulus(iss, _getKid(params));
         if (!found) {
-            revert ZkLoginErrors.UnknownProvider(params.issB64, _getKid(params));
+            revert ZkLoginErrors.UnknownProvider(iss, _getKid(params));
         }
 
         if (modulus.length != params.modulus.length) {
@@ -723,7 +792,8 @@ library ZkLoginAccount {
         pure
         returns (ZkLogin.AccountIdentifier)
     {
-        return ZkLogin.AccountIdentifier.wrap(keccak256(abi.encode(params.addressSeed, params.issB64)));
+        string memory iss = ZkLoginIssuer.canonical(params.issB64, params.issIndexInPayloadMod4);
+        return ZkLogin.AccountIdentifier.wrap(keccak256(abi.encode(params.addressSeed, iss)));
     }
 
     /**
@@ -1070,8 +1140,6 @@ library ZkLoginPacking {
 }
 
 library ZkLoginHashing {
-    uint256 constant BN254_MODULUS = 21888242871839275222246405745257275088696311157297823662689037894645226208583;
-
     struct Hasher {
         uint256 digest;
     }
@@ -1123,10 +1191,11 @@ library ZkLoginHashing {
  * @notice Library for BN254 utilities in ZkLogin
  */
 library ZkLoginBN254 {
-    uint256 constant BN254_MODULUS = 2 ** 254 - 2 ** 128 - 1;
+    /// @dev BN254 scalar field order r (the field of the Poseidon inputs and Groth16 signals).
+    uint256 constant BN254_SCALAR_FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617;
 
     function assertBounds(uint256 value) internal pure {
-        if (value >= BN254_MODULUS) {
+        if (value >= BN254_SCALAR_FIELD) {
             revert ZkLoginErrors.BN254ValueOutOfBounds(value);
         }
     }
@@ -1146,6 +1215,81 @@ library ZkLoginAccountIdentifier {
      */
     function isZero(ZkLogin.AccountIdentifier accountIdentifier) internal pure returns (bool) {
         return ZkLogin.AccountIdentifier.unwrap(accountIdentifier) == bytes32(0);
+    }
+}
+
+/**
+ * @title ZkLoginIssuer
+ * @notice Recovers the canonical issuer string from the Base64URL window carried in a proof.
+ * @dev Mirrors the decoding of @mysten/sui extractClaimValue: indexMod4 gives the number of
+ *      leading bits to drop and the final character offset gives the trailing bits to drop.
+ *      The decoded fragment must be exactly one "iss" claim. Keying AccountID and the JWK
+ *      oracle on this value makes both independent of the byte offset of the claim.
+ */
+library ZkLoginIssuer {
+    function canonical(string memory issB64, uint8 indexMod4) internal pure returns (string memory) {
+        if (indexMod4 > 2) revert ZkLoginErrors.InvalidIssuerIndex(indexMod4);
+
+        bytes memory s = bytes(issB64);
+        uint256 n = s.length;
+        if (n < 2) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+
+        uint256 lastOffset = (uint256(indexMod4) + n - 1) % 4;
+        if (lastOffset == 0) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+
+        uint256 skipStart = 2 * uint256(indexMod4);
+        uint256 skipEnd = 2 * (3 - lastOffset);
+        uint256 usableBits = n * 6 - skipStart - skipEnd;
+        if (usableBits % 8 != 0) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+
+        bytes memory raw = new bytes(usableBits / 8);
+        for (uint256 j = 0; j < raw.length; j++) {
+            uint256 v;
+            for (uint256 b = 0; b < 8; b++) {
+                uint256 k = skipStart + 8 * j + b;
+                uint256 sextet = _sextet(s[k / 6]);
+                if (sextet > 63) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+                v = (v << 1) | ((sextet >> (5 - (k % 6))) & 1);
+            }
+            raw[j] = bytes1(uint8(v));
+        }
+
+        return _issuerValue(raw, issB64);
+    }
+
+    /// @dev Expects exactly `"iss":"<value>"` followed by one delimiter, `,` or `}`.
+    function _issuerValue(bytes memory raw, string memory issB64) private pure returns (string memory) {
+        bytes memory key = bytes('"iss":"');
+        if (raw.length < key.length + 2) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+        for (uint256 i = 0; i < key.length; i++) {
+            if (raw[i] != key[i]) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+        }
+
+        uint256 start = key.length;
+        uint256 end = start;
+        while (end < raw.length && raw[end] != '"') {
+            // Escapes and control bytes are not canonical in a claim value.
+            if (raw[end] == "\\" || uint8(raw[end]) < 0x20) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+            end++;
+        }
+        if (end == start || end + 2 != raw.length) revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+        if (raw[end + 1] != "," && raw[end + 1] != "}") revert ZkLoginErrors.InvalidIssuerClaim(issB64);
+
+        bytes memory value = new bytes(end - start);
+        for (uint256 i = 0; i < value.length; i++) {
+            value[i] = raw[start + i];
+        }
+        return string(value);
+    }
+
+    function _sextet(bytes1 c) private pure returns (uint256) {
+        uint8 b = uint8(c);
+        if (b >= 0x41 && b <= 0x5A) return b - 0x41; // A-Z
+        if (b >= 0x61 && b <= 0x7A) return b - 0x61 + 26; // a-z
+        if (b >= 0x30 && b <= 0x39) return b - 0x30 + 52; // 0-9
+        if (b == 0x2D) return 62; // -
+        if (b == 0x5F) return 63; // _
+        return 64; // invalid, rejected by the caller
     }
 }
 
@@ -1228,6 +1372,17 @@ interface IZkLoginRegistry {
         ZkLogin.Signature calldata signature,
         bytes32 messageHash
     ) external returns (bool);
+
+    /**
+     * @notice Checks an ephemeral signature without writing state
+     * @param accountIdentifier The identifier of the account
+     * @param messageHash The hash of the message that was signed
+     * @return expTimestamp The session expiry
+     */
+    function authorizeSignature(ZkLogin.AccountIdentifier accountIdentifier, bytes calldata signature, bytes32 messageHash)
+        external
+        view
+        returns (uint64 expTimestamp);
 
     /**
      * @notice Processes a signature calldata

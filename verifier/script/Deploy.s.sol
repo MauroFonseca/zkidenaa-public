@@ -53,7 +53,7 @@ contract DeployScript is Script {
         modulus[14] = 322061637547083305691380311953168384581;
         modulus[15] = 107870583800947786251359753383326437409;
         jwkOracle.setModulus(
-            "yJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLC", "bb43469594451820148b339c588aede305103919", modulus
+            "https://accounts.google.com", "bb43469594451820148b339c588aede305103919", modulus
         );
 
         // Log deployed contract addresses

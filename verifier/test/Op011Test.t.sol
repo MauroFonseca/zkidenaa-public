@@ -7,6 +7,14 @@ import {ZkLogin, IZkLoginRegistry} from "../src/ZkLogin.sol";
 import {PackedUserOperation} from "kernel/interfaces/PackedUserOperation.sol";
 
 contract MockRegistry {
+    function authorizeSignature(ZkLogin.AccountIdentifier, bytes calldata, bytes32)
+        external
+        pure
+        returns (uint64)
+    {
+        return 1_800_000_000;
+    }
+
     function processSignatureCalldataBytes(
         ZkLogin.AccountIdentifier,
         bytes calldata,
@@ -48,10 +56,17 @@ contract Op011Test is Test {
     }
 
     function testOp011RejectsBadPadding() public {
-        // 32 bytes, last byte non-zero -> trailing 6 bytes not zero.
-        PackedUserOperation memory op = buildUserOp(abi.encodePacked(bytes32(uint256(1) << 248)));
+        // 32 bytes, lowest byte non-zero -> trailing 6 bytes not zero.
+        PackedUserOperation memory op = buildUserOp(abi.encodePacked(bytes32(uint256(1))));
         vm.expectRevert(bytes("KernelZkLoginSigner: invalid signature padding"));
         signer.validateUserOp(op, bytes32(0));
+    }
+
+    function testOp011IgnoresLeadingBytes() public {
+        // Only the trailing 6 bytes are constrained; a set leading byte is allowed.
+        PackedUserOperation memory op = buildUserOp(abi.encodePacked(bytes32(uint256(1) << 248)));
+        uint256 result = signer.validateUserOp(op, bytes32(0));
+        assertEq(result, 1, "uninstalled wallet must return SIG_VALIDATION_FAILED");
     }
 
     function testOp011AcceptsWellPaddedSignature() public {

@@ -74,7 +74,7 @@ contract DeployL2 is Script {
         modulus[14] = 322061637547083305691380311953168384581;
         modulus[15] = 107870583800947786251359753383326437409;
         jwkOracle.setModulus(
-            "yJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLC", "bb43469594451820148b339c588aede305103919", modulus
+            "https://accounts.google.com", "bb43469594451820148b339c588aede305103919", modulus
         );
     }
 
@@ -97,7 +97,7 @@ contract DeployL2 is Script {
         modulus[14] = 91267306034489140229987859797598030149;
         modulus[15] = 197119244434726522702476502708882250187;
         jwkOracle.setModulus(
-            "ImlzcyI6Imh0dHBzOi8vbG9naW4ubWljcm9zb2Z0b25saW5lLmNvbS9jb21tb24vdjIuMCIs",
+            "https://login.microsoftonline.com/common/v2.0",
             "sa3RgZQ_nZNVheAokCVqxY_8Cr4",
             modulus
         );

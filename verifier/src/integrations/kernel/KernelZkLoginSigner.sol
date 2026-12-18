@@ -56,9 +56,8 @@ contract KernelZkLoginSigner is IValidator, IHook {
         override
         returns (uint256)
     {
-        // ERC-7562 rule OP-011: the signature must be a multiple of 32 bytes
-        // and the trailing 6 bytes of the final word must be zero, to prevent
-        // malleable padding from being carried into the mempool.
+        // Canonical encoding rule of this module (not an ERC-7562 rule): the signature is a
+        // whole number of 32-byte words and the trailing 6 bytes of the last word are zero.
         bytes calldata sig = userOp.signature;
         require(sig.length % 32 == 0, "KernelZkLoginSigner: signature not word-aligned");
         if (sig.length > 0) {
@@ -66,7 +65,7 @@ contract KernelZkLoginSigner is IValidator, IHook {
             assembly {
                 lastWord := calldataload(add(sig.offset, sub(sig.length, 32)))
             }
-            require(uint256(lastWord) >> 248 == 0, "KernelZkLoginSigner: invalid signature padding");
+            require(uint256(lastWord) & ((uint256(1) << 48) - 1) == 0, "KernelZkLoginSigner: invalid signature padding");
         }
 
         ZkLogin.AccountIdentifier accountIdentifier = accountIdentifiers[msg.sender];
@@ -74,13 +73,13 @@ contract KernelZkLoginSigner is IValidator, IHook {
             return SIG_VALIDATION_FAILED_UINT;
         }
 
-        try zkLogin.processSignatureCalldataBytes(accountIdentifier, userOp.signature, userOpHash) returns (bool) {
-            ZkLogin.Account memory account = zkLogin.getAccount(accountIdentifier);
+        // authorizeSignature is view, so the call cannot write registry state.
+        try zkLogin.authorizeSignature(accountIdentifier, userOp.signature, userOpHash) returns (uint64 expTimestamp) {
             // ERC-4337 validationData layout:
             // aggregator (160 bits) | validUntil (48 bits) | validAfter (48 bits).
             // The expiry is a Unix timestamp, so validation does not read
             // block.number or block.timestamp.
-            return uint256(account.expTimestamp) << 160;
+            return uint256(expTimestamp) << 160;
         } catch {
             return SIG_VALIDATION_FAILED_UINT;
         }
@@ -104,7 +103,7 @@ contract KernelZkLoginSigner is IValidator, IHook {
         }
 
         bytes memory call = abi.encodeWithSelector(
-            IZkLoginRegistry.processSignatureCalldataBytes.selector, accountIdentifier, sig, hash
+            IZkLoginRegistry.authorizeSignature.selector, accountIdentifier, sig, hash
         );
         (bool success,) = address(zkLogin).staticcall(call);
 

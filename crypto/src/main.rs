@@ -78,6 +78,9 @@ struct InputHashOutput {
     modulus: Vec<String>,  // 128-bit packed modulus Fr elements as strings
     hash: String,
     simple_hash: String,
+    // v3 (extension): hashes with the RSA modulus folded into one field element
+    simple_hash_v3: String,
+    static_hash_v3: String,
 }
 
 /// Structure for the final proof JSON output.
@@ -407,6 +410,32 @@ fn calculate_input_hash(zklogin_json_path: PathBuf, debug_mode: bool) -> Result<
     }
 
     // Construct final output object (only essential fields)
+    // V3 (extension): modulus_F = hash_to_field(modulus, 2048, 248); chain with 1 element
+    let modulus_f = hash_to_field(
+        &[BigUint::from_bytes_be(&modulus_bytes)],
+        RSA_MODULUS_BIT_LEN,
+        PACK_WIDTH,
+    )?;
+    let simple_hash_v3 = calculate_simple_poseidon_hash_v3(
+        eph_pub_key_0,
+        eph_pub_key_1,
+        address_seed_f,
+        max_epoch_f,
+        &packed_iss_b64,
+        index_mod_4_f,
+        &packed_header_b64,
+        modulus_f,
+    )?;
+    // h2_static = chain(0, issuer, indexMod4, header, modulus_F)
+    let static_hash_v3 = {
+        let mut h = SimpleHasher::new(); // digest inicial = 0; update(issuer[0]) => H2(0, issuer[0])
+        h.update_multiple(&packed_iss_b64)?;
+        h.update(index_mod_4_f)?;
+        h.update_multiple(&packed_header_b64)?;
+        h.update(modulus_f)?;
+        h.finalize()
+    };
+
     let output_data = InputHashOutput {
         ephemeral_public_key_1: fr_to_string(&eph_pub_key_0),
         ephemeral_public_key_2: fr_to_string(&eph_pub_key_1),
@@ -426,6 +455,8 @@ fn calculate_input_hash(zklogin_json_path: PathBuf, debug_mode: bool) -> Result<
         modulus: modulus_packed_128.iter().map(fr_to_string).collect(),
         simple_hash: inputs_hash_simple.to_string(),
         hash: inputs_hash.to_string(),
+        simple_hash_v3: simple_hash_v3.to_string(),
+        static_hash_v3: static_hash_v3.to_string(),
     };
 
     // Serialize and print final JSON output to stdout
@@ -809,6 +840,29 @@ impl SimpleHasher {
     pub fn finalize(&self) -> Bn254Fr {
         self.digest
     }
+}
+
+/// V3 (extension): cumulative chain with the RSA modulus folded into one field element.
+fn calculate_simple_poseidon_hash_v3(
+    ephemeral_pubkey_0: Bn254Fr,
+    ephemeral_pubkey_1: Bn254Fr,
+    address_seed: Bn254Fr,
+    exp_block: Bn254Fr,
+    packed_iss_b64: &[Bn254Fr],
+    iss_index_in_payload_mod4: Bn254Fr,
+    packed_header_b64: &[Bn254Fr],
+    modulus_f: Bn254Fr,
+) -> FastCryptoResult<Bn254Fr> {
+    let mut hasher = SimpleHasher::new();
+    hasher.update(ephemeral_pubkey_0)?;
+    hasher.update(ephemeral_pubkey_1)?;
+    hasher.update(address_seed)?;
+    hasher.update(exp_block)?;
+    hasher.update_multiple(packed_iss_b64)?;
+    hasher.update(iss_index_in_payload_mod4)?;
+    hasher.update_multiple(packed_header_b64)?;
+    hasher.update(modulus_f)?;
+    Ok(hasher.finalize())
 }
 
 /// Calculates the simple Poseidon hash using pre-computed field elements and packed values.

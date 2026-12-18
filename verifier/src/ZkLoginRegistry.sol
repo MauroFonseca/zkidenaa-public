@@ -77,9 +77,21 @@ contract ZkLoginRegistry is IZkLoginRegistry {
      */
     function updateAccount(ZkLogin.Proof calldata proof) external returns (ZkLogin.Account memory account) {
         account = _zkLogin.updateAccount(proof);
-        if (account.expTimestamp < block.timestamp) {
-            revert ZkLoginErrors.ExpiredEphAddress(account.expTimestamp, uint64(block.timestamp));
-        }
+    }
+
+    /**
+     * @notice Checks an ephemeral signature for ERC-4337 validation. Read-only.
+     * @param accountIdentifier The identifier of the account
+     * @param signature The encoded signature (no embedded proof)
+     * @param messageHash The hash that was signed
+     * @return expTimestamp The session expiry used as validUntil
+     */
+    function authorizeSignature(ZkLogin.AccountIdentifier accountIdentifier, bytes calldata signature, bytes32 messageHash)
+        external
+        view
+        returns (uint64 expTimestamp)
+    {
+        return _zkLogin.authorizeSignature(accountIdentifier, signature, messageHash);
     }
 
     /**

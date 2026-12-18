@@ -96,6 +96,48 @@ function bytesToB64Url(b) {
   return Buffer.from(b).toString("base64url");
 }
 
+// Canonical issuer, mirroring ZkLoginIssuer.canonical in verifier/src/ZkLogin.sol.
+// Keys the JWK oracle and AccountID. Throws on any input the contract rejects.
+const B64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+export function canonicalIss(issB64, indexMod4) {
+  if (indexMod4 > 2) throw new Error(`invalid indexMod4 ${indexMod4}`);
+  const n = issB64.length;
+  if (n < 2) throw new Error("issB64 too short");
+  const lastOffset = (indexMod4 + n - 1) % 4;
+  if (lastOffset === 0) throw new Error("issB64 not tightly packed");
+  const skipStart = 2 * indexMod4;
+  const skipEnd = 2 * (3 - lastOffset);
+  const usableBits = n * 6 - skipStart - skipEnd;
+  if (usableBits % 8 !== 0) throw new Error("issB64 bit length not byte aligned");
+  const sextets = [...issB64].map((c) => {
+    const v = B64URL_ALPHABET.indexOf(c);
+    if (v < 0) throw new Error(`invalid base64url char ${c}`);
+    return v;
+  });
+  const raw = new Uint8Array(usableBits / 8);
+  for (let j = 0; j < raw.length; j++) {
+    let v = 0;
+    for (let b = 0; b < 8; b++) {
+      const k = skipStart + 8 * j + b;
+      v = (v << 1) | ((sextets[Math.floor(k / 6)] >> (5 - (k % 6))) & 1);
+    }
+    raw[j] = v;
+  }
+  const text = Buffer.from(raw).toString("latin1");
+  const key = '"iss":"';
+  if (!text.startsWith(key)) throw new Error("claim is not \"iss\"");
+  const start = key.length;
+  let end = start;
+  while (end < text.length && text[end] !== '"') {
+    const code = text.charCodeAt(end);
+    if (text[end] === "\\" || code < 0x20) throw new Error("escaped iss value");
+    end++;
+  }
+  if (end === start || end + 2 !== text.length) throw new Error("iss claim not single-key");
+  if (text[end + 1] !== "," && text[end + 1] !== "}") throw new Error("iss claim bad delimiter");
+  return text.slice(start, end);
+}
+
 // --- contract ABI (minimal: updateAccount) ------------------------------------
 const UPDATE_ACCOUNT_ABI = [{
   type: "function",
@@ -251,11 +293,12 @@ console.log("\nProver OK. issuer:", prover.issBase64Details.value);
 
 // 7. ensure the oracle has this kid's modulus (register if missing)
 const issB64 = prover.issBase64Details.value;
-const [oracleMod, found] = await publicClient.readContract({ address: ORACLE, abi: GET_MODULUS_ABI, functionName: "getModulus", args: [issB64, header.kid] });
+const issCanonical = canonicalIss(issB64, prover.issBase64Details.indexMod4);
+const [oracleMod, found] = await publicClient.readContract({ address: ORACLE, abi: GET_MODULUS_ABI, functionName: "getModulus", args: [issCanonical, header.kid] });
 if (!found) {
   console.log("> kid not in oracle — registering modulus (owner tx)...");
   const packed128 = convertBase(Array.from(modulusBytes), 8, RSA_MODULUS_BIT_LEN, 128);
-  const tx = await sendTx(ORACLE, encodeFunctionData({ abi: SET_MODULUS_ABI, functionName: "setModulus", args: [issB64, header.kid, packed128] }));
+  const tx = await sendTx(ORACLE, encodeFunctionData({ abi: SET_MODULUS_ABI, functionName: "setModulus", args: [issCanonical, header.kid, packed128] }));
   await publicClient.waitForTransactionReceipt({ hash: tx });
   console.log("> registered:", tx);
 }
@@ -350,7 +393,7 @@ mkdirSync(vectorDir, { recursive: true });
 const vectorPath = `${vectorDir}/e2e_${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
 const accountId = keccak256(encodeAbiParameters(
   [{ type: "uint256" }, { type: "string" }],
-  [addressSeed, issB64],
+  [addressSeed, issCanonical],
 ));
 writeFileSync(vectorPath, JSON.stringify({
   date: new Date().toISOString(),
